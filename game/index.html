@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harborlight Twins — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #3b2d5e 0%, #1d1738 55%, #120e26 100%);
+    color: #f6ead2; min-height: 100vh; overflow-x: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 14px 26px 10px; max-width: 1280px; margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .lamp {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #fff6cf, #ffc95e 55%, #e07b2a);
+    box-shadow: 0 0 26px 6px rgba(255, 190, 80, .55);
+  }
+  h1 { font-size: 30px; letter-spacing: .5px; color: #ffe9b8; text-shadow: 0 2px 14px rgba(255,170,60,.35); }
+  h1 small { display: block; font-size: 13px; letter-spacing: 3px; color: #cdbce8; font-variant: small-caps; }
+  .hud { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,220,160,.35);
+    border-radius: 999px; padding: 7px 16px; font-size: 16px; min-width: 108px; text-align: center;
+  }
+  .pill b { color: #ffd97a; font-size: 19px; }
+  .pill.remain { background: linear-gradient(180deg, #7a3b69, #54264d); border-color: #ffb3d9; }
+  .pill.remain b { color: #fff; font-size: 22px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 4px 26px 18px; }
+  .stage { display: flex; gap: 22px; justify-content: center; }
+  figure { position: relative; }
+  figcaption {
+    position: absolute; left: 14px; top: 12px; z-index: 3; pointer-events: none;
+    background: rgba(18,12,38,.72); border: 1px solid rgba(255,220,160,.5);
+    padding: 4px 14px; border-radius: 999px; font-size: 15px; letter-spacing: 2px;
+  }
+  canvas.scene {
+    display: block; width: 590px; height: 443px; border-radius: 18px; cursor: crosshair;
+    border: 3px solid rgba(255,214,150,.75);
+    box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 6px rgba(60,40,110,.45);
+    background: #2a2150;
+  }
+  canvas.scene.shake { animation: shake .32s ease; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 55% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+  .bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    max-width: 1202px; margin: 16px auto 0;
+  }
+  .dots { display: flex; gap: 7px; align-items: center; font-size: 15px; color: #d9c9f2; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ffd97a; background: transparent; }
+  .dot.on { background: radial-gradient(circle at 40% 35%, #fff3c4, #ffb84d); box-shadow: 0 0 12px rgba(255,190,80,.8); }
+  button {
+    font-family: inherit; font-size: 16px; cursor: pointer; color: #2a1a08;
+    background: linear-gradient(180deg, #ffe6a3, #ffb84d); border: 0; border-radius: 999px;
+    padding: 9px 22px; box-shadow: 0 4px 14px rgba(255,170,60,.35);
+  }
+  button:hover { filter: brightness(1.07); }
+  button.ghost { background: rgba(255,255,255,.1); color: #f6ead2; border: 1px solid rgba(255,220,160,.45); box-shadow: none; }
+  #msg { font-size: 17px; color: #ffe9b8; min-height: 22px; }
+  .levels { margin-left: auto; display: flex; gap: 8px; }
+  .levels button { padding: 7px 16px; font-size: 15px; }
+  .levels button.cur { outline: 3px solid #fff3c4; }
+  #overlay {
+    position: fixed; inset: 0; display: none; place-items: center; z-index: 9;
+    background: rgba(14,9,32,.62); backdrop-filter: blur(2px);
+  }
+  #overlay.show { display: grid; }
+  .card {
+    background: linear-gradient(180deg, #3d2c66, #241845); border: 2px solid #ffd97a;
+    border-radius: 22px; padding: 34px 48px; text-align: center; max-width: 560px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  .card h2 { font-size: 36px; color: #ffe9b8; margin-bottom: 10px; }
+  .card p { font-size: 18px; line-height: 1.55; color: #eadcff; margin-bottom: 18px; }
+  .stars { font-size: 40px; letter-spacing: 8px; color: #ffd97a; margin-bottom: 8px; }
+  footer { text-align: center; color: #a995cf; font-size: 14px; padding: 2px 0 16px; }
+  kbd { background: rgba(255,255,255,.14); border-radius: 5px; padding: 1px 7px; font-family: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="lamp"></div>
+    <h1>Harborlight Twins<small>Spot the Difference</small></h1>
+  </div>
+  <div class="hud">
+    <div class="pill" id="pillLevel">Scene <b>1 / 3</b></div>
+    <div class="pill" id="pillFound">Found <b>0 / 7</b></div>
+    <div class="pill remain" id="pillRemain"><b>7</b> still hidden</div>
+    <div class="pill" id="pillTime">Time <b>0:00</b></div>
+    <div class="pill" id="pillScore">Score <b>0</b></div>
+  </div>
+</header>
+<main>
+  <div class="stage">
+    <figure>
+      <figcaption>ORIGINAL</figcaption>
+      <canvas class="scene" id="cvA" width="590" height="443"></canvas>
+    </figure>
+    <figure>
+      <figcaption>THE TWIN</figcaption>
+      <canvas class="scene" id="cvB" width="590" height="443"></canvas>
+    </figure>
+  </div>
+  <div class="bar">
+    <div class="dots" id="dots"></div>
+    <button id="btnHint">Hint (H)</button>
+    <button id="btnPause" class="ghost">Pause (P)</button>
+    <button id="btnRestart" class="ghost">Restart scene</button>
+    <div id="msg">Click a spot that differs between the two pictures.</div>
+    <div class="levels" id="levels"></div>
+  </div>
+</main>
+<footer>Three hand-painted scenes · 7 differences each · a wrong click costs 5 seconds · <kbd>H</kbd> hint · <kbd>P</kbd> pause · <kbd>1</kbd>–<kbd>3</kbd> scenes</footer>
+<div id="overlay">
+  <div class="card">
+    <div class="stars" id="ovStars">★★★</div>
+    <h2 id="ovTitle">Scene complete!</h2>
+    <p id="ovText"></p>
+    <button id="ovBtn">Next scene →</button>
+  </div>
+</div>
+<script src="src/scene.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
